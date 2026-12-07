@@ -74,6 +74,7 @@ const ogImage =
           <nav class="primary-nav" aria-label="メインナビゲーション">
             <a href="/" aria-current={Astro.url.pathname === '/' || /^\/\d+\/$/.test(Astro.url.pathname) ? 'page' : undefined}>Home</a>
             <a href="/archive/" aria-current={Astro.url.pathname.startsWith('/archive/') ? 'page' : undefined}>Archive</a>
+            <a href="/projects/" aria-current={Astro.url.pathname === '/projects/' ? 'page' : undefined}>Projects</a>
             <a href="/about/" aria-current={Astro.url.pathname === '/about/' ? 'page' : undefined}>About</a>
             <a href="/rss.xml">RSS</a>
           </nav>

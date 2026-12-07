@@ -1,0 +1,67 @@
+---
+import { getEntry, render } from 'astro:content'
+import { siteConfig } from '../config'
+import Layout from '../layouts/Layout.astro'
+
+const entry = await getEntry('spec', 'projects')
+if (!entry) throw new Error('src/content/spec/projects.md is missing')
+const { Content } = await render(entry)
+
+const pageUrl = new URL('/projects/', Astro.site).href
+const markdownUrl = new URL('/projects.md', Astro.site).href
+const screenshotUrl = new URL('/images/kaji-machine.png', Astro.site).href
+const description =
+  'Active pre-launch web projects (Kaji Machine and an unnamed international media product) and builder profile by mihirat — independent software engineer building PWAs with verification-first AI workflows.'
+
+const jsonLd = JSON.stringify({
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  name: `Active Projects & Builder Profile - ${siteConfig.author}`,
+  url: pageUrl,
+  inLanguage: 'en',
+  description,
+  mainEntity: {
+    '@type': 'Person',
+    name: siteConfig.author,
+    alternateName: 'techeten',
+    url: new URL('/', Astro.site).href,
+    jobTitle: 'Independent Software Engineer & Product Builder',
+    sameAs: siteConfig.links.map(link => link.url),
+    knowsAbout: [
+      'Software Engineering',
+      'Progressive Web Apps',
+      'AI-Assisted Software Engineering',
+      'Distributed Systems',
+      'Cloud Infrastructure',
+    ],
+  },
+  hasPart: [
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Kaji Machine (かじましーん)',
+      applicationCategory: 'LifestyleApplication',
+      operatingSystem: 'Web (PWA)',
+      creativeWorkStatus: 'In Development',
+      screenshot: screenshotUrl,
+      description:
+        'Calm, assignee-free household chore management PWA for dual-income families built on an edge-first, single-origin full-stack architecture with Web Push and database-level tenant isolation.',
+      author: { '@type': 'Person', name: siteConfig.author },
+    },
+    {
+      '@type': 'SoftwareApplication',
+      name: 'Stealth International Media Product',
+      applicationCategory: 'NewsApplication',
+      operatingSystem: 'Web',
+      creativeWorkStatus: 'In Development',
+      description:
+        'Pre-launch cross-language international news and information product tackling epistemic corroboration modeling, per-purpose rights and AI data governance, retraction invalidation, and phased expansion toward multi-country structured comparison and mobile distribution.',
+      author: { '@type': 'Person', name: siteConfig.author },
+    },
+  ],
+}).replace(/</g, '\\u003c')
+---
+<Layout title="Projects" description={description}>
+  <link slot="head" rel="alternate" type="text/markdown" title="Active Projects & Builder Profile (Markdown)" href={markdownUrl} />
+  <script is:inline slot="head" type="application/ld+json" set:html={jsonLd}></script>
+  <article class="prose projects-page" lang="en"><Content /></article>
+</Layout>
