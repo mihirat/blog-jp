@@ -91,6 +91,7 @@ h1 { margin: 0 0 .4rem; }
 .prose h6 { font-size: .8rem; }
 .prose :is(h1, h2, h3, h4, h5, h6) { scroll-margin-top: 1.5rem; }
 .prose img, .prose video { max-width: 100%; height: auto; }
+.projects-page img { display: block; border: 1px solid var(--line); border-radius: .5rem; }
 .prose iframe { max-width: 100%; border: 0; }
 .prose iframe[src*="youtube.com/embed/"], .prose iframe[src*="youtube-nocookie.com/embed/"] { display: block; width: 100%; max-width: 560px; height: auto; aspect-ratio: 16 / 9; }
 /* Keep legacy card links visible if the external loader cannot run. */

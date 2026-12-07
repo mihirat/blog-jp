@@ -69,6 +69,29 @@ test('metadata, RSS, local Markdown images, code and embeds survive the replacem
   assert.equal(read('license.txt'), readFileSync(path.join(root, 'LICENSE'), 'utf8'))
 })
 
+test('projects page exposes structured AI-readable metadata and assets', () => {
+  const html = read('projects/index.html')
+  const markdown = read('projects.md')
+  assert.equal(markdown, readFileSync(path.join(root, 'src/content/spec/projects.md'), 'utf8'))
+  assert.match(html, /rel="canonical" href="https:\/\/techeten\.xyz\/projects\/"/)
+  assert.match(html, /rel="alternate" type="text\/markdown"[^>]+href="https:\/\/techeten\.xyz\/projects\.md"/)
+  assert.match(html, /<article class="prose projects-page" lang="en">/)
+  assert.match(html, /href="\/projects\/" aria-current="page"/)
+  assert.match(html, /<img[^>]+src="\/images\/kaji-machine\.png"/)
+  assert.ok(existsSync(path.join(dist, 'images/kaji-machine.png')))
+  assert.match(read('sitemap-0.xml'), /https:\/\/techeten\.xyz\/projects\//)
+
+  const rawJsonLd = html.match(/type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]
+  const jsonLd = JSON.parse(rawJsonLd)
+  assert.equal(jsonLd['@type'], 'ProfilePage')
+  assert.equal(jsonLd.mainEntity.name, 'mihirat')
+  assert.deepEqual(
+    jsonLd.hasPart.map(project => project.name),
+    ['Kaji Machine (かじましーん)', 'Stealth International Media Product'],
+  )
+  assert.equal(jsonLd.hasPart[0].screenshot, 'https://techeten.xyz/images/kaji-machine.png')
+})
+
 test('pages do not load the former theme, client bundles or web fonts', () => {
   const files = walk(dist)
   assert.ok(!files.some(file => /(?:demo-banner|gatsby-icon|mihirat\.|favicon-(?:light|dark))/.test(path.basename(file))))
